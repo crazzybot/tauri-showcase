@@ -1,0 +1,25 @@
+[package]
+name = "tauri-showcase"
+version = "0.1.0"
+description = "A sample app that shows what Tauri 2 can do"
+edition = "2021"
+
+[lib]
+# The _lib suffix keeps the library name apart from the binary's (a Windows quirk).
+name = "tauri_showcase_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-os = "2"
+tauri-plugin-store = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tauri Showcase</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!-- Child windows load this same page with #child and show only this view. -->
+    <main id="child-view" hidden>
+      <h1>Child window</h1>
+      <p class="muted">Label: <code id="child-label"></code></p>
+      <p>This window runs its own webview. It can talk to the main window with events aimed at it.</p>
+      <div class="row">
+        <input id="child-message" value="Hello from a child window" />
+        <button id="child-send">Send to main window</button>
+      </div>
+      <div class="row">
+        <button id="child-close" class="secondary">Close this window</button>
+      </div>
+    </main>
+
+    <div id="app" hidden>
+      <nav class="sidebar">
+        <div class="brand">
+          <img src="/app-icon.svg" alt="" width="28" height="28" />
+          <span>Tauri Showcase</span>
+        </div>
+        <a href="#commands" class="active">Commands</a>
+        <a href="#state">State</a>
+        <a href="#events">Events</a>
+        <a href="#channels">Channels</a>
+        <a href="#windows">Windows</a>
+        <a href="#native">Menu &amp; tray</a>
+        <a href="#dialogs">Dialogs</a>
+        <a href="#files">File system</a>
+        <a href="#notifications">Notifications</a>
+        <a href="#clipboard">Clipboard</a>
+        <a href="#store">Store</a>
+        <a href="#system">System info</a>
+        <a href="#opener">Opener</a>
+      </nav>
+
+      <div class="content">
+        <section id="commands">
+          <h2>Commands</h2>
+          <p class="lede">JavaScript calls Rust functions with <code>invoke()</code>. Arguments and results travel as JSON.</p>
+          <div class="card">
+            <h3>Call a command</h3>
+            <div class="row">
+              <input id="greet-name" placeholder="Your name" />
+              <button id="greet-btn">Greet</button>
+            </div>
+            <output id="greet-out"></output>
+          </div>
+          <div class="card">
+            <h3>Handle an error</h3>
+            <p class="muted">A command that returns <code>Result::Err</code> rejects the promise. Try dividing by zero.</p>
+            <div class="row">
+              <input id="div-a" type="number" value="10" />
+              <span>÷</span>
+              <input id="div-b" type="number" value="0" />
+              <button id="div-btn">Divide</button>
+            </div>
+            <output id="div-out"></output>
+          </div>
+          <div class="card">
+            <h3>Run an async command</h3>
+            <p class="muted">Async commands run off the main thread. The spinner keeps turning while Rust works.</p>
+            <div class="row">
+              <button id="slow-btn">Run a 2 second task</button>
+              <span id="slow-spinner" class="spinner" hidden></span>
+            </div>
+            <output id="slow-out"></output>
+          </div>
+        </section>
+
+        <section id="state" hidden>
+          <h2>State</h2>
+          <p class="lede">Rust keeps state with <code>app.manage()</code>, and any command can ask for it. It lives as long as the app, across windows.</p>
+          <div class="card">
+            <h3>Shared counter</h3>
+            <div class="row">
+              <button id="count-dec" class="secondary">− 1</button>
+              <span id="count-value" class="big">0</span>
+              <button id="count-inc">+ 1</button>
+            </div>
+            <p class="muted">Open a child window on the Windows page: the counter is the same one, since it lives in Rust.</p>
+          </div>
+        </section>
+
+        <section id="events" hidden>
+          <h2>Events</h2>
+          <p class="lede">Events go both ways and need no reply. Any window can listen, and Rust can emit at any time.</p>
+          <div class="card">
+            <h3>Rust to JavaScript</h3>
+            <p class="muted">Rust starts a thread that emits a <code>tick</code> event every half second.</p>
+            <div class="row">
+              <button id="ticker-btn">Start 10 ticks</button>
+              <progress id="ticker-progress" max="10" value="0"></progress>
+            </div>
+          </div>
+          <div class="card">
+            <h3>JavaScript to Rust</h3>
+            <p class="muted">JavaScript emits <code>ping</code>; a listener set up in Rust answers with <code>pong</code>.</p>
+            <div class="row">
+              <button id="ping-btn">Emit ping</button>
+            </div>
+            <output id="ping-out"></output>
+          </div>
+        </section>
+
+        <section id="channels" hidden>
+          <h2>Channels</h2>
+          <p class="lede">A channel streams ordered messages to the one caller that passed it. It suits progress and streamed data better than global events.</p>
+          <div class="card">
+            <h3>Simulated download</h3>
+            <div class="row">
+              <button id="download-btn">Start download</button>
+              <progress id="download-progress" max="1" value="0"></progress>
+            </div>
+            <output id="download-out"></output>
+          </div>
+        </section>
+
+        <section id="windows" hidden>
+          <h2>Windows</h2>
+          <p class="lede">Each window is a native window with its own webview. JavaScript and Rust can both create and control them.</p>
+          <div class="card">
+            <h3>This window</h3>
+            <div class="row">
+              <input id="win-title" value="Tauri Showcase" />
+              <button id="win-title-btn">Set title</button>
+            </div>
+            <div class="row">
+              <button id="win-top" class="secondary">Toggle always on top</button>
+              <button id="win-full" class="secondary">Toggle full screen</button>
+              <button id="win-center" class="secondary">Center</button>
+              <button id="win-min" class="secondary">Minimize for 2 seconds</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>New windows</h3>
+            <div class="row">
+              <button id="win-new-js">Open from JavaScript</button>
+              <button id="win-new-rust">Open from Rust</button>
+            </div>
+            <p class="muted">Open windows:</p>
+            <ul id="win-list"></ul>
+          </div>
+        </section>
+
+        <section id="native" hidden>
+          <h2>Menu &amp; tray</h2>
+          <p class="lede">The application menu and the tray icon are built in Rust (<code>src-tauri/src/native.rs</code>) and report clicks here as events.</p>
+          <div class="card">
+            <h3>Try it</h3>
+            <ul>
+              <li>Choose <b>Showcase → Say Hello to the Window</b> in the menu bar.</li>
+              <li>Right-click the tray icon and choose <b>Send Event to Window</b>.</li>
+              <li>Choose <b>Hide Window</b> from the tray, then click the tray icon to bring the window back.</li>
+            </ul>
+            <p class="muted">Clicks received:</p>
+            <ul id="native-list"></ul>
+          </div>
+        </section>
+
+        <section id="dialogs" hidden>
+          <h2>Dialogs</h2>
+          <p class="lede">Native open, save and message dialogs from the <code>dialog</code> plugin.</p>
+          <div class="card">
+            <div class="row">
+              <button id="dlg-open">Open file…</button>
+              <button id="dlg-folder">Choose folder…</button>
+              <button id="dlg-save">Save as…</button>
+            </div>
+            <div class="row">
+              <button id="dlg-message" class="secondary">Message</button>
+              <button id="dlg-ask" class="secondary">Ask (Yes / No)</button>
+              <button id="dlg-confirm" class="secondary">Confirm (OK / Cancel)</button>
+            </div>
+            <output id="dlg-out"></output>
+          </div>
+        </section>
+
+        <section id="files" hidden>
+          <h2>File system</h2>
+          <p class="lede">The <code>fs</code> plugin reads and writes inside the scopes the capability allows. Here: the app's data folder.</p>
+          <div class="card">
+            <h3>Notes in the app data folder</h3>
+            <textarea id="fs-text" rows="5" placeholder="Write something, save it, restart the app, load it."></textarea>
+            <div class="row">
+              <button id="fs-save">Save notes.txt</button>
+              <button id="fs-load" class="secondary">Load notes.txt</button>
+            </div>
+            <output id="fs-out"></output>
+          </div>
+          <div class="card">
+            <h3>Drop a file</h3>
+            <p class="muted">Drag a text file onto the window. The webview reports the path, and a Rust command reads it.</p>
+            <div id="drop-zone" class="drop-zone">Drop a file anywhere on this window</div>
+            <pre id="drop-out"></pre>
+          </div>
+        </section>
+
+        <section id="notifications" hidden>
+          <h2>Notifications</h2>
+          <p class="lede">System notifications from the <code>notification</code> plugin. The first one asks for permission.</p>
+          <div class="card">
+            <div class="row">
+              <input id="notif-title" value="Hello from Tauri" />
+              <input id="notif-body" value="This is a native notification." />
+              <button id="notif-btn">Notify</button>
+            </div>
+            <output id="notif-out"></output>
+            <p class="muted">On macOS, notifications may only appear in a bundled build (<code>npm run tauri build</code>), not in development.</p>
+          </div>
+        </section>
+
+        <section id="clipboard" hidden>
+          <h2>Clipboard</h2>
+          <p class="lede">Read and write the system clipboard with the <code>clipboard-manager</code> plugin.</p>
+          <div class="card">
+            <div class="row">
+              <input id="clip-text" value="Copied by Tauri" />
+              <button id="clip-write">Copy</button>
+              <button id="clip-read" class="secondary">Paste from clipboard</button>
+            </div>
+            <output id="clip-out"></output>
+          </div>
+        </section>
+
+        <section id="store" hidden>
+          <h2>Store</h2>
+          <p class="lede">A persistent key-value store (the <code>store</code> plugin) saved as JSON in the app data folder. Values survive restarts.</p>
+          <div class="card">
+            <div class="row">
+              <label><input id="store-dark" type="checkbox" /> Dark theme</label>
+            </div>
+            <div class="row">
+              <span class="muted">This app was launched</span>
+              <span id="store-launches" class="big">?</span>
+              <span class="muted">times.</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="system" hidden>
+          <h2>System info</h2>
+          <p class="lede">The <code>os</code> plugin describes the machine; a Rust command describes the app.</p>
+          <div class="card">
+            <table id="sys-table"></table>
+            <div class="row">
+              <button id="sys-refresh" class="secondary">Refresh</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="opener" hidden>
+          <h2>Opener</h2>
+          <p class="lede">Open links in the default browser and files in their default app, with the <code>opener</code> plugin.</p>
+          <div class="card">
+            <div class="row">
+              <button id="open-url">Open tauri.app in the browser</button>
+              <button id="open-data" class="secondary">Show the app data folder</button>
+            </div>
+            <output id="open-out"></output>
+          </div>
+        </section>
+      </div>
+
+      <aside class="log">
+        <div class="log-head">
+          <span>Event log</span>
+          <button id="log-clear" class="link">Clear</button>
+        </div>
+        <ol id="log-list"></ol>
+      </aside>
+    </div>
+  </body>
+</html>
